@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚡ 스피드 곱셈 게임 ⚡</title>
+<style>
+body{font-family:Arial,sans-serif;text-align:center;margin-top:50px;}
+#question{font-size:40px;margin:20px;}
+input{font-size:24px;width:120px;padding:5px;}
+button{font-size:20px;padding:8px 16px;margin:5px;}
+#score,#timer{font-size:28px;margin:15px;}
+#result{font-size:24px;margin:15px;font-weight:bold;}
+</style>
+</head>
+<body>
+<h1>⚡ 스피드 곱셈 게임 ⚡</h1>
+<div id="score">점수: 0</div>
+<div id="timer">남은 시간: 15초</div>
+<div id="question"></div>
+<input type="number" id="answer" autofocus>
+<br><br>
+<button onclick="checkAnswer()">확인</button>
+<button id="restartBtn" onclick="restartGame()" style="display:none;">🔄 재시작</button>
+<div id="result"></div>
+
+<script>
+let num1, num2;
+let score = 0;
+let timeLimit = 15;
+let timeLeft = timeLimit;
+let timer;
+
+function newQuestion() {
+    num1 = Math.floor(Math.random() * 9) + 1;
+    num2 = Math.floor(Math.random() * 9) + 1;
+    document.getElementById("question").textContent = `${num1} × ${num2} = ?`;
+    document.getElementById("answer").value = "";
+    document.getElementById("answer").focus();
+    startTimer();
+}
+
+function startTimer() {
+    clearInterval(timer);
+    timeLeft = Math.ceil(timeLimit);
+    document.getElementById("timer").textContent = `남은 시간: ${timeLeft}초`;
+
+    timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timer").textContent = `남은 시간: ${timeLeft}초`;
+
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            document.getElementById("question").textContent = "💀 게임 종료!";
+            document.getElementById("result").textContent = `최종 점수: ${score}`;
+            document.getElementById("answer").disabled = true;
+            document.getElementById("restartBtn").style.display = "inline-block";
+        }
+    }, 1000);
+}
+
+function checkAnswer() {
+    const userAnswer = Number(document.getElementById("answer").value);
+    const correctAnswer = num1 * num2;
+
+    if (userAnswer === correctAnswer) {
+        score++;
+        document.getElementById("score").textContent = `점수: ${score}`;
+        document.getElementById("result").textContent = "✅ 정답!";
+        timeLimit -= 0.5;
+        if (timeLimit < 2) timeLimit = 2;
+        newQuestion();
+    } else {
+        document.getElementById("result").textContent = "❌ 틀렸습니다!";
+    }
+}
+
+function restartGame() {
+    clearInterval(timer);
+    score = 0;
+    timeLimit = 15;
+    timeLeft = 15;
+    document.getElementById("score").textContent = "점수: 0";
+    document.getElementById("timer").textContent = "남은 시간: 15초";
+    document.getElementById("result").textContent = "";
+    document.getElementById("answer").disabled = false;
+    document.getElementById("restartBtn").style.display = "none";
+    newQuestion();
+}
+
+document.getElementById("answer").addEventListener("keydown", function(e){
+    if(e.key === "Enter") checkAnswer();
+});
+
+newQuestion();
+</script>
+</body>
+</html>
